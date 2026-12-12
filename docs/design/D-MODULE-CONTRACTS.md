@@ -74,3 +74,6 @@ ViewState：status, confirmedSnapshot, draftDate, pendingLanguage, previousState
 
 ## D5 实现细化
 controller 无 DOM 依赖，通过 notify 传出副本。初始化与重复写入均防重。放弃失败的写操作重新读取实际存储，不能把旧内存值视作已确认。清除失败或读取失败时保留本会话最后已知语言，仅保留内存，不新增存储字段；成功清除后恢复浏览器默认语言。CLEAR_ERROR 的重试按钮重新读取当前实际数据，明确再次清除需重新确认。
+
+## D6 边界复核
+translate 仅接受 zh/en；其他语言返回 E_I18N，不隐式翻译。清除验证直接检查唯一存储键是否仍存在，无论残留值是否合法；存在返回 E_CLEAR，读取失败返回 E_READ。缺失才返回成功及默认快照。

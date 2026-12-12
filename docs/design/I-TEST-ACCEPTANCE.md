@@ -51,3 +51,5 @@ P0：T01–08、T14–17、T20、T23、T27、T28、T30、T32 等对应安全及�
 
 ## I4 实施后的补充测试
 T33：popup 初始状态与五个固定入口、安全链接属性（mock DOM）。T34：实际事件绑定、日期草稿、语言切换、保存、取消清除（mock DOM）。T35：半输入日期清除、焦点恢复及失败写入后放弃重读（mock DOM）。T36：清除失败保留语言、重读恢复（mock DOM）。这些测试执行真实 popup 模块但替代浏览器 DOM 与 storage，不能替代 L3/L4。结果见 ../IMPLEMENTATION-REPORT.md。
+
+T37：无效语言直接调用 translate，返回 E_I18N；T38：删除后仍存在损坏键，返回 E_CLEAR，不报告成功。两条 Node 回归在 America/New_York 与 Asia/Singapore 均通过。
