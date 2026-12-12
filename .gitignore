@@ -1,20 +1,12 @@
-# Local configuration and runtime data
-**/config.json
-**/config (*).json
-**/.env
-**/.env.*
-**/.git/
-**/.venv/
-**/venv/
-**/node_modules/
-**/__pycache__/
-**/.pytest_cache/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+**/config*.json
 **/profiles/
 **/screenshots/
-*.pyc
-*.pyo
+**/.env*
 *.log
 *.pem
 *.key
-*.p12
-*.pfx
+node_modules/

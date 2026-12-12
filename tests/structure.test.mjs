@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readdirSync,readFileSync,statSync} from "node:fs";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
+import zh from "../extension/locales/zh.mjs";
+const root=fileURLToPath(new URL("../",import.meta.url)),ext=join(root,"extension");
+const walk=p=>readdirSync(p).flatMap(n=>{const q=join(p,n);return statSync(q).isDirectory()?walk(q):[q]});
+const expected=["locales/en.mjs","locales/zh.mjs","manifest.json","modules/controller.mjs","modules/date.mjs","modules/i18n.mjs","modules/result.mjs","modules/services.mjs","modules/storage.mjs","popup.css","popup.html","popup.js"];
+test("runtime whitelist T01 T02 T32",()=>{assert.deepEqual(walk(ext).map(p=>p.slice(ext.length+1).replaceAll("\\","/")).sort(),expected);assert.ok(!readdirSync(root).includes("batch"));});
+test("manifest permission and CSP T05 T06",()=>{const m=JSON.parse(readFileSync(join(ext,"manifest.json"),"utf8"));assert.deepEqual(Object.keys(m).sort(),["action","content_security_policy","description","manifest_version","name","permissions","version"]);assert.deepEqual(m.permissions,["storage"]);assert.equal(m.manifest_version,3);assert.equal(m.action.default_popup,"popup.html");assert.match(m.content_security_policy.extension_pages,/connect-src 'none'/);assert.match(m.content_security_policy.extension_pages,/script-src 'self'/);});
+test("runtime network/DOM boundary T03 T04 T06 T20",()=>{const src=walk(ext).map(p=>readFileSync(p,"utf8")).join("\n");assert.doesNotMatch(src,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|RTCPeerConnection)\s*\(|\b(?:eval|Function)\s*\(|\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b|floppydata|geo\.g-w\.info|ipinfo\.io|ipwho\.is|chrome\.storage\.sync|chrome\.cookies/i);assert.deepEqual([...new Set([...src.matchAll(/https:\/\/[^"\s<]+/g)].map(x=>x[0]))].sort(),["https://myaccount.google.com/","https://one.google.com/plans","https://one.google.com/settings","https://play.google.com/store/account/orderhistory","https://play.google.com/store/account/subscriptions"]);});
+test("HTML translation keys and safe link attributes T07 T19",()=>{const html=readFileSync(join(ext,"popup.html"),"utf8"),js=readFileSync(join(ext,"popup.js"),"utf8");for(const m of html.matchAll(/data-i18n="([^"]+)"/g))assert.ok(Object.hasOwn(zh,m[1]));assert.match(js,/noopener noreferrer/);assert.doesNotMatch(html,/\son\w+=/i);});
