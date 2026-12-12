@@ -14,9 +14,9 @@
 | INT07 | storage.setLanguage | zh/en | Snapshot/E_LANGUAGE/E_READ/E_WRITE/E_SCHEMA/E_VERSION |
 | INT08 | storage.setRenewalDate | null/合法日期 | Snapshot/E_DATE/E_READ/E_WRITE/E_SCHEMA/E_VERSION |
 | INT09 | storage.clearSettings | UI 已确认 | 空 Snapshot/E_CLEAR/E_READ |
-| INT10 | controller.init | DOM、模块 | LOADING 后 READY/READ_ERROR |
-| INT11 | controller.render | ViewState | DOM 更新，不持久化 |
-| INT12 | controller.onEvent | 白名单事件 | 状态迁移，重复写忽略 |
+| INT10 | controller.createController | storage、浏览器语言、notify | 返回状态机对象 |
+| INT11 | popup.render（内部） | ViewState | DOM 更新，不持久化 |
+| INT12 | controller 方法 | init/getState/draftDate/saveDate/setLanguage/requestClear/cancelClear/confirmClear/retry/discard | 状态迁移，重复写忽略 |
 
 ## D2 日期、语言与服务
 日期 YYYY-MM-DD，公历 0001–9999，拒绝空串（控制器转换为 null）、时分秒、空格、无效闰年、任意 HTML。用 UTC 日历值计算日差，今天来自本地年/月/日，避免 DST 及两位年份 Date.UTC 特殊映射。无官方状态含义。
@@ -52,7 +52,7 @@ stateDiagram-v2
  CONFIRM_CLEAR --> WRITE_ERROR: cancel from WRITE_ERROR
  CLEARING --> READY: verified
  CLEARING --> CLEAR_ERROR: failed
- CLEAR_ERROR --> CONFIRM_CLEAR: retry
+ CLEAR_ERROR --> CONFIRM_CLEAR: explicit clear
  CLEAR_ERROR --> LOADING: reload
  READ_ERROR --> LOADING: retry
 ```
@@ -71,3 +71,6 @@ ViewState：status, confirmedSnapshot, draftDate, pendingLanguage, previousState
 | E_I18N | 缺文案 | 安全默认提示，修复字典 |
 | E_SERVICE | 未知服务 | 拒绝导航 |
 不自动无限重试、不输出原数据、不自动访问诊断服务。
+
+## D5 实现细化
+controller 无 DOM 依赖，通过 notify 传出副本。初始化与重复写入均防重。放弃失败的写操作重新读取实际存储，不能把旧内存值视作已确认。清除失败或读取失败时保留本会话最后已知语言，仅保留内存，不新增存储字段；成功清除后恢复浏览器默认语言。CLEAR_ERROR 的重试按钮重新读取当前实际数据，明确再次清除需重新确认。

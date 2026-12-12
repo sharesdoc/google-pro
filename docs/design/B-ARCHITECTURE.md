@@ -30,7 +30,9 @@ flowchart TB
 |---|---|---|
 | extension/manifest.json | MV3、popup、CSP、storage | host、background、代理权限 |
 | popup.html/css | 布局、本地样式 | 远程资源、内联事件 |
-| popup.js | 事件、视图状态、调用内部接口 | 直接存储、网络、页面抓取 |
+| popup.js | DOM 绑定、渲染、事件转发 | 直接存储、网络、页面抓取 |
+| modules/controller.mjs | 状态机、串行操作、确认快照、错误恢复 | DOM、网络、凭据 |
+| modules/result.mjs | 统一 Result 构造 | 业务状态和 I/O |
 | modules/storage.mjs | 验证、持久化、错误映射 | sync、账号数据 |
 | modules/date.mjs | 日期验证、日差 | 网络时钟 |
 | modules/i18n.mjs | 默认语言、翻译字典 | 远程翻译 |

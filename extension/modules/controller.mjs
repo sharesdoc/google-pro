@@ -2,11 +2,12 @@ import {isValidDate} from "./date.mjs";
 import {defaultLanguage} from "./i18n.mjs";
 export function createController(storage,browserLanguage,notify){
   const fallback=defaultLanguage(browserLanguage);
+  let lastKnownLanguage=fallback;
   let state={status:"LOADING",confirmedSnapshot:null,draftDate:"",invalidDate:false,pendingLanguage:null,previousState:null,lastError:null,message:null,failedAction:null};
   const editable=()=>!!state.confirmedSnapshot&&["READY","WRITE_ERROR"].includes(state.status);
   const busy=()=>["LOADING","SAVING","CLEARING","CONFIRM_CLEAR"].includes(state.status);
-  const getState=()=>({...state,confirmedSnapshot:state.confirmedSnapshot?{exists:state.confirmedSnapshot.exists,settings:{...state.confirmedSnapshot.settings}}:null,language:state.confirmedSnapshot?.settings.language||fallback});
-  const patch=x=>{state={...state,...x};notify(getState());};
+  const getState=()=>({...state,confirmedSnapshot:state.confirmedSnapshot?{exists:state.confirmedSnapshot.exists,settings:{...state.confirmedSnapshot.settings}}:null,language:state.confirmedSnapshot?(state.confirmedSnapshot.settings.language||fallback):lastKnownLanguage});
+  const patch=x=>{state={...state,...x};if(state.confirmedSnapshot)lastKnownLanguage=state.confirmedSnapshot.settings.language||fallback;notify(getState());};
   const accept=(snapshot,message=null)=>patch({status:"READY",confirmedSnapshot:snapshot,draftDate:snapshot.settings.renewalDate||"",invalidDate:false,pendingLanguage:null,lastError:null,failedAction:null,previousState:null,message});
   let reading=false;
   async function init(){if(reading||["SAVING","CLEARING","CONFIRM_CLEAR"].includes(state.status))return;reading=true;patch({status:"LOADING",lastError:null,message:null,failedAction:null,pendingLanguage:null});const r=await storage.load();reading=false;if(r.ok)accept(r.value);else patch({status:"READ_ERROR",confirmedSnapshot:null,draftDate:"",invalidDate:false,lastError:r.code});}

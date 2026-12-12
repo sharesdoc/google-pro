@@ -34,5 +34,5 @@
 research/ORIGINAL-SOURCE.md 仅记录基线 commit、原始范围、风险及非执行性质。不要复制、加载旧优惠代码到新扩展，不创建可运行 legacy 副本。原始 blob SHA 与基线一致即可证明保留，不证明旧工具兼容或绕过效果。不得强推、重写历史或删除用户本地文件。
 
 ## C4 目标白名单
-运行目录：manifest.json、popup.html/css/js、modules/{storage,date,i18n,services}.mjs、locales/{zh,en}.mjs、可选已审查本地图标。非运行目录：docs、research、tests、README.md、README.en.md、SECURITY.md、.gitignore。无 package-lock、安装脚本、二进制驱动、旧数据导入工具。增加文件须说明职责及安全影响。
+运行目录：manifest.json、popup.html/css/js、modules/{storage,date,i18n,services,controller,result}.mjs、locales/{zh,en}.mjs、可选已审查本地图标。非运行目录：docs、research、tests、README.md、README.en.md、SECURITY.md、.gitignore。无 package-lock、安装脚本、二进制驱动、旧数据导入工具。增加文件须说明职责及安全影响。
 裁剪前核对最新 head、避免覆盖用户修改；全部删除及新文件通过非强制提交完成。旧 config.json、profiles、screenshots、日志及环境变量不自动处理。回退到上一批准的安全运行版本；若不存在则禁用新扩展，不默认运行旧工具。
